@@ -1,0 +1,281 @@
+# Modelo de base de datos — Gestión de Inventario
+
+**Evidencia:** GA7-220501096-AA2-EV02  
+**Motor:** H2 2.3.232 (modo archivo)  
+**Esquema:** `PUBLIC`
+
+---
+
+## 1. Descripción general
+
+La base de datos almacena las credenciales de acceso y el catálogo de productos
+de la ferretería. El esquema se crea automáticamente al iniciar la aplicación
+mediante `src/main/resources/db/schema.sql`, que es idempotente. Los datos de
+demostración se cargan con `seed-productos.sql` solo cuando la tabla
+`productos` está vacía.
+
+---
+
+## 2. Diagrama entidad-relación
+
+```text
+┌──────────────────────────────────────────────┐
+│                   usuarios                   │
+├──────────────────────────────────────────────┤
+│ PK  id                BIGINT (IDENTITY)      │
+│     nombre            VARCHAR(80)  NOT NULL  │
+│ UQ  correo            VARCHAR(120) NOT NULL  │
+│     clave_hash        VARCHAR(255) NOT NULL  │
+│     salt              VARCHAR(64)  NOT NULL  │
+│     rol               VARCHAR(30)  NOT NULL  │
+│     activo            BOOLEAN      NOT NULL  │
+│     fecha_creacion    TIMESTAMP    NOT NULL  │
+└──────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────┐
+│                   productos                  │
+├──────────────────────────────────────────────┤
+│ PK  id                BIGINT (IDENTITY)      │
+│ UQ  codigo            VARCHAR(20)  NOT NULL  │
+│     nombre            VARCHAR(80)  NOT NULL  │
+│     descripcion       VARCHAR(250)           │
+│     categoria         VARCHAR(40)  NOT NULL  │
+│     precio            DECIMAL(12,2) NOT NULL │
+│     stock             INT          NOT NULL  │
+│     stock_minimo      INT          NOT NULL  │
+│     activo            BOOLEAN      NOT NULL  │
+│     fecha_registro    TIMESTAMP    NOT NULL  │
+└──────────────────────────────────────────────┘
+```
+
+### Relaciones
+
+En esta versión no existen relaciones foráneas entre las tablas. `usuarios`
+gestiona el acceso y `productos` es el catálogo independiente. Esta decisión
+mantiene el módulo simple y facilita una futura ampliación con `movimientos`,
+`ventas` y `proveedores`.
+
+---
+
+## 3. Diccionario de datos
+
+### 3.1 Tabla `usuarios`
+
+| Columna | Tipo | Nulo | Clave / restricción | Descripción |
+|---|---|---|---|---|
+| `id` | `BIGINT` | No | PK, identidad | Identificador único. |
+| `nombre` | `VARCHAR(80)` | No | — | Nombre completo del usuario. |
+| `correo` | `VARCHAR(120)` | No | UNIQUE | Correo de ingreso, normalizado a minúsculas. |
+| `clave_hash` | `VARCHAR(255)` | No | — | Hash PBKDF2-HMAC-SHA256 en Base64. |
+| `salt` | `VARCHAR(64)` | No | — | Sal aleatoria de 16 bytes en Base64. |
+| `rol` | `VARCHAR(30)` | No | Default `CONSULTOR` | Rol del usuario (`ADMINISTRADOR`, `CONSULTOR`). |
+| `activo` | `BOOLEAN` | No | Default `TRUE` | Indica si puede ingresar. |
+| `fecha_creacion` | `TIMESTAMP` | No | Default `CURRENT_TIMESTAMP` | Fecha de alta. |
+
+### 3.2 Tabla `productos`
+
+| Columna | Tipo | Nulo | Clave / restricción | Descripción |
+|---|---|---|---|---|
+| `id` | `BIGINT` | No | PK, identidad | Identificador único. |
+| `codigo` | `VARCHAR(20)` | No | UNIQUE | Código legible del producto (ej. `HER-001`). |
+| `nombre` | `VARCHAR(80)` | No | — | Nombre comercial. |
+| `descripcion` | `VARCHAR(250)` | Sí | — | Detalle opcional. |
+| `categoria` | `VARCHAR(40)` | No | — | Categoría validada por la aplicación. |
+| `precio` | `DECIMAL(12,2)` | No | `CHECK >= 0` | Precio unitario en pesos colombianos. |
+| `stock` | `INT` | No | `CHECK >= 0` | Existencias actuales. |
+| `stock_minimo` | `INT` | No | `CHECK >= 0` | Umbral de alerta. |
+| `activo` | `BOOLEAN` | No | Default `TRUE` | Producto visible en el catálogo activo. |
+| `fecha_registro` | `TIMESTAMP` | No | Default `CURRENT_TIMESTAMP` | Fecha de creación o última actualización. |
+
+---
+
+## 4. Restricciones e índices
+
+### Restricciones
+
+| Nombre | Tabla | Definición | Propósito |
+|---|---|---|---|
+| PK `usuarios` | `usuarios` | `id` | Unicidad del usuario. |
+| `usuarios.correo` | `usuarios` | `UNIQUE` | Evitar correos duplicados. |
+| PK `productos` | `productos` | `id` | Unicidad del producto. |
+| `productos.codigo` | `productos` | `UNIQUE` | Evitar códigos duplicados. |
+| `ck_producto_precio` | `productos` | `precio >= 0` | Precio no negativo. |
+| `ck_producto_stock` | `productos` | `stock >= 0` | Existencias no negativas. |
+| `ck_producto_stock_minimo` | `productos` | `stock_minimo >= 0` | Umbral no negativo. |
+
+### Índices
+
+| Nombre | Tabla | Columna | Uso |
+|---|---|---|---|
+| `idx_productos_nombre` | `productos` | `nombre` | Búsqueda y orden por nombre. |
+| `idx_productos_categoria` | `productos` | `categoria` | Filtro por categoría. |
+
+El índice único de `codigo` lo crea H2 automáticamente con la restricción
+`UNIQUE`.
+
+---
+
+## 5. Script de creación
+
+```sql
+CREATE TABLE IF NOT EXISTS usuarios (
+    id              BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    nombre          VARCHAR(80)  NOT NULL,
+    correo          VARCHAR(120) NOT NULL UNIQUE,
+    clave_hash      VARCHAR(255) NOT NULL,
+    salt            VARCHAR(64)  NOT NULL,
+    rol             VARCHAR(30)  NOT NULL DEFAULT 'CONSULTOR',
+    activo          BOOLEAN      NOT NULL DEFAULT TRUE,
+    fecha_creacion  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS productos (
+    id              BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    codigo          VARCHAR(20)   NOT NULL UNIQUE,
+    nombre          VARCHAR(80)   NOT NULL,
+    descripcion     VARCHAR(250),
+    categoria       VARCHAR(40)   NOT NULL,
+    precio          DECIMAL(12,2) NOT NULL,
+    stock           INT           NOT NULL DEFAULT 0,
+    stock_minimo    INT           NOT NULL DEFAULT 0,
+    activo          BOOLEAN       NOT NULL DEFAULT TRUE,
+    fecha_registro  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT ck_producto_precio CHECK (precio >= 0),
+    CONSTRAINT ck_producto_stock CHECK (stock >= 0),
+    CONSTRAINT ck_producto_stock_minimo CHECK (stock_minimo >= 0)
+);
+
+CREATE INDEX IF NOT EXISTS idx_productos_nombre ON productos (nombre);
+CREATE INDEX IF NOT EXISTS idx_productos_categoria ON productos (categoria);
+```
+
+---
+
+## 6. Datos de demostración
+
+Se cargan 14 productos distribuidos en las siete categorías:
+
+| Categoría | Productos |
+|---|---|
+| Herramientas | Taladro percutor 650 W, Martillo de uña 16 oz, Cinta métrica 5 m |
+| Ferretería | Caja de tornillos 1 pulgada x 100, Candado de seguridad 50 mm |
+| Pinturas | Pintura acrílica blanca 1 galón, Brocha de cerda 3 pulgadas |
+| Eléctrico | Cable THHN 12 AWG por metro, Tomacorriente doble 110 V |
+| Plomería | Llave de paso 1/2 pulgada, Tubo PVC 1/2 pulgada x 3 m |
+| Jardín | Manguera reforzada 1/2 pulgada x 15 m |
+| Seguridad industrial | Guantes de seguridad industrial, Casco de seguridad |
+
+El producto `PLO-011` se carga como inactivo para demostrar el filtro por
+estado. Los productos con stock bajo son: `HER-003`, `FER-005`, `PLO-010` y
+`SEG-014`.
+
+El usuario administrador se crea en `DatabaseInitializer` con:
+
+- Correo: `admin@ferreteria.co`
+- Contraseña: `Admin123*`
+- Rol: `ADMINISTRADOR`
+
+La contraseña se transforma con PBKDF2 antes de insertarse.
+
+---
+
+## 7. Consultas principales
+
+### 7.1 Búsqueda con filtros y paginación
+
+```sql
+SELECT id, codigo, nombre, descripcion, categoria, precio, stock,
+       stock_minimo, activo, fecha_registro
+FROM productos
+WHERE (? = '' OR LOWER(codigo) LIKE ? OR LOWER(nombre) LIKE ? OR LOWER(descripcion) LIKE ?)
+  AND (? = '' OR categoria = ?)
+  AND (? = '' OR activo = ?)
+ORDER BY nombre
+LIMIT ? OFFSET ?;
+```
+
+### 7.2 Conteo para paginación
+
+```sql
+SELECT COUNT(*)
+FROM productos
+WHERE (? = '' OR LOWER(codigo) LIKE ? OR LOWER(nombre) LIKE ? OR LOWER(descripcion) LIKE ?)
+  AND (? = '' OR categoria = ?)
+  AND (? = '' OR activo = ?);
+```
+
+### 7.3 Resumen del inventario
+
+```sql
+SELECT
+    COUNT(*) FILTER (WHERE activo = TRUE)  AS activos,
+    COUNT(*) FILTER (WHERE activo = FALSE) AS inactivos,
+    COUNT(*) FILTER (WHERE activo = TRUE AND stock <= stock_minimo) AS stock_bajo,
+    COALESCE(SUM(CASE WHEN activo = TRUE THEN precio * stock ELSE 0 END), 0) AS valor
+FROM productos;
+```
+
+### 7.4 Productos con stock bajo
+
+```sql
+SELECT *
+FROM productos
+WHERE activo = TRUE AND stock <= stock_minimo
+ORDER BY stock ASC, nombre ASC
+LIMIT ?;
+```
+
+### 7.5 Últimos registros
+
+```sql
+SELECT *
+FROM productos
+ORDER BY fecha_registro DESC, id DESC
+LIMIT ?;
+```
+
+---
+
+## 8. Integridad y concurrencia
+
+- Las operaciones de escritura usan transacciones con `autoCommit = false` y
+  `commit` / `rollback`.
+- La unicidad del código se valida en el servicio y se refuerza con la
+  restricción `UNIQUE`.
+- Los `CHECK` protegen la base incluso si se inserta información por fuera de
+  la aplicación.
+- H2 en modo archivo permite un solo proceso de escritura; para producción se
+  recomienda un motor cliente-servidor.
+
+---
+
+## 9. Configuración y respaldo
+
+| Parámetro | Valor por defecto |
+|---|---|
+| URL | `jdbc:h2:file:%USERPROFILE%/inventario-ferreteria/inventario;DB_CLOSE_ON_EXIT=FALSE` |
+| Usuario | `sa` |
+| Contraseña | vacía |
+| Archivo | `inventario.mv.db` |
+
+### Variables de entorno
+
+- `DB_URL`: URL JDBC completa.
+- `DB_USER`: usuario.
+- `DB_PASSWORD`: contraseña.
+
+### Respaldo
+
+1. Detener Tomcat.
+2. Copiar `inventario.mv.db` a un lugar seguro.
+3. Para restaurar, reemplazar el archivo y volver a iniciar.
+
+---
+
+## 10. Ampliaciones sugeridas
+
+- Tabla `movimientos` para entradas y salidas de inventario.
+- Tabla `proveedores` y relación con productos.
+- Tabla `ventas` y `detalle_venta`.
+- Campos de auditoría (`creado_por`, `actualizado_por`, `fecha_actualizacion`).
+- Borrado lógico generalizado en lugar de `DELETE` físico.

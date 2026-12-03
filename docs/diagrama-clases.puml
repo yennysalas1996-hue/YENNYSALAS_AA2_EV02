@@ -1,0 +1,204 @@
+@startuml
+title Gestión de Inventario — Ferretería El Tornillo
+skinparam backgroundColor #F8FAF9
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam defaultFontName "Segoe UI"
+
+package "co.sena.adso.inventario.model" {
+  class Producto {
+    - Long id
+    - String codigo
+    - String nombre
+    - String descripcion
+    - String categoria
+    - BigDecimal precio
+    - int stock
+    - int stockMinimo
+    - boolean activo
+    - LocalDateTime fechaRegistro
+    + estaEnStockBajo() : boolean
+    + getValorInventario() : BigDecimal
+  }
+
+  class Usuario {
+    - Long id
+    - String nombre
+    - String correo
+    - String rol
+    + getIniciales() : String
+  }
+
+  class FiltroProductos {
+    - String q
+    - String categoria
+    - String estado
+    - int pagina
+    - int tamano
+    + getOffset() : int
+  }
+
+  class PaginaProductos {
+    - List<Producto> items
+    - int pagina
+    - int tamano
+    - long total
+    + getTotalPaginas() : int
+    + isHayAnterior() : boolean
+    + isHaySiguiente() : boolean
+  }
+
+  class ResumenInventario {
+    - long activos
+    - long inactivos
+    - long stockBajo
+    - BigDecimal valorInventario
+  }
+
+  class Categorias <<utility>> {
+    + {static} TODAS : List<String>
+    + {static} esValida(String) : boolean
+  }
+}
+
+package "co.sena.adso.inventario.dao" {
+  interface ProductoDAO {
+    + crear(Producto) : Producto
+    + actualizar(Producto) : void
+    + eliminar(long) : void
+    + buscarPorId(long) : Optional<Producto>
+    + buscar(FiltroProductos) : List<Producto>
+    + contar(FiltroProductos) : long
+    + existeCodigo(String, Long) : boolean
+    + resumen() : ResumenInventario
+    + listarStockBajo(int) : List<Producto>
+    + listarRecientes(int) : List<Producto>
+  }
+
+  class JdbcProductoDAO {
+    - Connection conexion()
+    + crear(Producto) : Producto
+    + actualizar(Producto) : void
+    + eliminar(long) : void
+    + buscarPorId(long) : Optional<Producto>
+    + buscar(FiltroProductos) : List<Producto>
+    + contar(FiltroProductos) : long
+    + existeCodigo(String, Long) : boolean
+    + resumen() : ResumenInventario
+    + listarStockBajo(int) : List<Producto>
+    + listarRecientes(int) : List<Producto>
+  }
+
+  interface UsuarioDAO {
+    + buscarCredencial(String) : Optional<CredencialUsuario>
+  }
+
+  class JdbcUsuarioDAO {
+    + buscarCredencial(String) : Optional<CredencialUsuario>
+  }
+
+  class CredencialUsuario <<record>> {
+    + usuario : Usuario
+    + hash : String
+    + salt : String
+    + activo : boolean
+  }
+}
+
+package "co.sena.adso.inventario.service" {
+  class ProductoService {
+    - ProductoDAO dao
+    + listar(FiltroProductos) : PaginaProductos
+    + obtener(long) : Producto
+    + guardar(Producto) : Producto
+    + validar(Producto) : Map<String,String>
+    + eliminar(long) : void
+    + resumen() : ResumenInventario
+    + stockBajo(int) : List<Producto>
+    + recientes(int) : List<Producto>
+    + categorias() : List<String>
+  }
+
+  class UsuarioService {
+    - UsuarioDAO dao
+    + autenticar(String, String) : Optional<Usuario>
+  }
+
+  class ValidationException {
+    - Map<String,String> errores
+    + getErrores() : Map<String,String>
+  }
+
+  class NotFoundException
+  class DataAccessException
+}
+
+package "co.sena.adso.inventario.security" {
+  class PasswordHasher <<utility>> {
+    + {static} generar(String) : ResultadoHash
+    + {static} verificar(String, String, String) : boolean
+  }
+
+  class ResultadoHash <<record>> {
+    + hash : String
+    + salt : String
+  }
+
+  class Csrf <<utility>> {
+    + {static} token(HttpSession) : String
+    + {static} esValido(HttpServletRequest) : boolean
+  }
+}
+
+package "co.sena.adso.inventario.web" {
+  class LoginServlet
+  class LogoutServlet
+  class InicioServlet
+  class ProductoListServlet
+  class ProductoFormServlet
+  class ProductoSaveServlet
+  class ProductoDetailServlet
+  class ProductoDeleteServlet
+  class WebUtils <<utility>>
+  class Flash <<utility>>
+}
+
+package "co.sena.adso.inventario.web.filter" {
+  class AuthFilter
+  class EncodingFilter
+  class SecurityHeadersFilter
+}
+
+package "co.sena.adso.inventario.config" {
+  class AppContextListener
+  class DatabaseInitializer
+  class Database <<utility>>
+}
+
+ProductoService --> ProductoDAO : usa
+JdbcProductoDAO ..|> ProductoDAO
+UsuarioService --> UsuarioDAO : usa
+JdbcUsuarioDAO ..|> UsuarioDAO
+UsuarioDAO ..> CredencialUsuario
+CredencialUsuario --> Usuario
+ProductoService ..> ValidationException
+ProductoService ..> NotFoundException
+JdbcProductoDAO ..> DataAccessException
+UsuarioService ..> PasswordHasher
+ProductoService ..> Producto
+ProductoService ..> PaginaProductos
+ProductoService ..> ResumenInventario
+ProductoListServlet --> ProductoService
+ProductoFormServlet --> ProductoService
+ProductoSaveServlet --> ProductoService
+ProductoDetailServlet --> ProductoService
+ProductoDeleteServlet --> ProductoService
+InicioServlet --> ProductoService
+LoginServlet --> UsuarioService
+LogoutServlet ..> Csrf
+ProductoSaveServlet ..> Csrf
+ProductoDeleteServlet ..> Csrf
+AuthFilter ..> Usuario
+DatabaseInitializer --> Database
+AppContextListener --> DatabaseInitializer
+@enduml

@@ -1,0 +1,24 @@
+ENLACE DEL REPOSITORIO
+======================
+
+Proyecto:   YENNYSALAS_AA2_EV02
+Evidencia:  GA7-220501096-AA2-EV02 - Módulos de software codificados y probados
+Programa:   Análisis y Desarrollo de Software (ADSO) - SENA
+Aprendiz:   Yenny Salas
+
+URL del repositorio:
+https://github.com/yennysalas1996-hue/YENNYSALAS_AA2_EV02
+
+Rama principal:
+main
+
+Instrucciones para publicar (si el repositorio aún no existe):
+1. Crear el repositorio YENNYSALAS_AA2_EV02 en la cuenta yennysalas1996-hue.
+2. Abrir una terminal en la carpeta del proyecto.
+3. Ejecutar:
+   git remote add origin https://github.com/yennysalas1996-hue/YENNYSALAS_AA2_EV02.git
+   git branch -M main
+   git push -u origin main
+4. Verificar la URL en el navegador.
+
+Guía detallada: docs/COMO_PUBLICAR.md
