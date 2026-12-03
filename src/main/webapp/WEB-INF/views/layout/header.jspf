@@ -1,0 +1,63 @@
+﻿<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<fmt:setLocale value="es_CO"/>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Sistema de gesti&oacute;n de inventario de la Ferreter&iacute;a El Tornillo.">
+    <title>${pageTitle} &middot; Ferreter&iacute;a El Tornillo</title>
+    <link rel="icon" type="image/svg+xml" href="${ctx}/img/favicon.svg">
+    <link rel="stylesheet" href="${ctx}/css/estilos.css">
+    <script src="${ctx}/js/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="${ctx}/inicio" aria-label="Ferreter&iacute;a El Tornillo, ir al panel">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                    <path d="M14.7 6.3a4.8 4.8 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a4.8 4.8 0 0 0 6.4-6.4l-2.8 2.8-2.4-.6-.6-2.4 2.8-2.8Z"/>
+                </svg>
+            </span>
+            <span class="brand-text">FerreTornillo<small>Gesti&oacute;n de inventario</small></span>
+        </a>
+
+        <nav class="main-nav" aria-label="Navegaci&oacute;n principal">
+            <a class="nav-link ${activeNav eq 'inicio' ? 'is-active' : ''}" href="${ctx}/inicio">Panel</a>
+            <a class="nav-link ${activeNav eq 'productos' ? 'is-active' : ''}" href="${ctx}/productos">Productos</a>
+            <a class="nav-link" href="${ctx}/productos/nuevo">Nuevo producto</a>
+        </nav>
+
+        <div class="userbox">
+            <span class="avatar" aria-hidden="true">${sessionScope.usuario.iniciales}</span>
+            <div class="userbox-text">
+                <strong>${fn:escapeXml(sessionScope.usuario.nombre)}</strong>
+                <small>${fn:escapeXml(sessionScope.usuario.rol)}</small>
+            </div>
+            <form method="post" action="${ctx}/logout" class="logout-form">
+                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                <button type="submit" class="btn btn-ghost btn-sm">Salir</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<main id="contenido" class="container page">
+    <c:if test="${not empty sessionScope.flashExito}">
+        <div class="alert alert-success" role="status">
+            <span class="alert-icon" aria-hidden="true">✓</span>
+            <p>${fn:escapeXml(sessionScope.flashExito)}</p>
+            <c:remove var="flashExito" scope="session"/>
+        </div>
+    </c:if>
+    <c:if test="${not empty sessionScope.flashError}">
+        <div class="alert alert-error" role="alert">
+            <span class="alert-icon" aria-hidden="true">!</span>
+            <p>${fn:escapeXml(sessionScope.flashError)}</p>
+            <c:remove var="flashError" scope="session"/>
+        </div>
+    </c:if>
+

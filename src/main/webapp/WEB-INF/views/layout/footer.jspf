@@ -1,0 +1,28 @@
+﻿</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <div>
+            <strong>Ferreter&iacute;a El Tornillo</strong>
+            <p>Sistema de gesti&oacute;n de inventario &middot; M&oacute;dulo de productos</p>
+        </div>
+        <div class="footer-meta">
+            <p>Evidencia GA7-220501096-AA2-EV02 &middot; SENA &middot; ADSO</p>
+            <p>Servidor: <%= application.getServerInfo() %> &middot; <%= fechaDelServidor() %></p>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
+<%!
+    /**
+     * Declaración JSP y expresión: se usa para mostrar la fecha del servidor
+     * sin depender de JavaScript.
+     */
+    private String fechaDelServidor() {
+        return java.time.LocalDate.now().format(
+                java.time.format.DateTimeFormatter.ofPattern("dd 'de' MMMM 'de' yyyy",
+                        new java.util.Locale("es", "CO")));
+    }
+%>
+
