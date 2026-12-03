@@ -1,0 +1,14 @@
+HISTORIAL DE VERSIONES - YENNYSALAS_AA2_EV02
+Evidencia GA7-220501096-AA2-EV02
+
+Rama principal: main
+
+Commits:
+
+52f1298  2026-12-02  docs: agrega informe, casos de uso, plan de pruebas y evidencias
+b00222a  2026-12-02  test: agrega pruebas unitarias y prueba de integracion HTTP
+65d7b81  2026-12-02  feat: construye vistas JSP, estilos responsive y recursos web
+7623f70  2026-12-02  feat: agrega servlets y filtros para formularios GET y POST
+b4cc21e  2026-12-02  feat: implementa reglas de negocio, validaciones y seguridad
+2efd95a  2026-12-02  feat: agrega modelo de dominio, persistencia JDBC y esquema H2
+98c122b  2026-12-02  chore: configura proyecto Maven con wrapper y reglas de versionado
