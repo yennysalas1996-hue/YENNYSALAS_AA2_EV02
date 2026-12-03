@@ -1,0 +1,35 @@
+# Salidas de compilacion Maven
+target/
+*.war
+*.ear
+
+# Entornos de desarrollo
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+nbproject/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Base de datos local H2 (se crea al ejecutar la aplicacion)
+data/
+*.mv.db
+*.trace.db
+
+# Registros y temporales
+*.log
+logs/
+tmp/
+*.tmp
+
+# Variables de entorno y secretos
+.env
+.env.local
