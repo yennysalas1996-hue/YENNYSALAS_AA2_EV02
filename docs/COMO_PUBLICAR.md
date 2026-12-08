@@ -3,8 +3,9 @@
 **Proyecto:** YENNYSALAS_AA2_EV02  
 **Repositorio previsto:** <https://github.com/yennysalas1996-hue/YENNYSALAS_AA2_EV02>
 
-El proyecto ya está preparado como repositorio Git local. Para publicarlo en
-GitHub se puede usar la interfaz web o la línea de comandos.
+El proyecto está publicado en GitHub y la rama `main` está sincronizada. Esta
+guía sirve para actualizarlo o, si se necesita, volver a publicarlo desde la
+interfaz web o la línea de comandos.
 
 ---
 
@@ -31,6 +32,9 @@ Si tiene GitHub CLI instalado y autenticado:
 gh auth login
 gh repo create yennysalas1996-hue/YENNYSALAS_AA2_EV02 --public --source=. --remote=origin --push
 ```
+
+> Si el repositorio ya existe, no ejecute `gh repo create`. En ese caso basta
+> con `git push -u origin main`.
 
 ---
 

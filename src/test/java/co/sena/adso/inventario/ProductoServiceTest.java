@@ -170,13 +170,18 @@ class ProductoServiceTest {
     void listaProductosConStockBajoYRecientes() throws Exception {
         service.guardar(producto("HER-001", "Cinta métrica", "Herramientas", "23900", 3, 5, true));
         service.guardar(producto("HER-002", "Martillo", "Herramientas", "45900", 15, 5, true));
+        service.guardar(producto("HER-003", "Repuesto inactivo", "Herramientas", "10000", 1, 5, false));
 
         List<Producto> bajo = service.stockBajo(5);
         List<Producto> recientes = service.recientes(5);
 
         assertEquals(1, bajo.size());
         assertEquals("Cinta métrica", bajo.get(0).getNombre());
-        assertEquals(2, recientes.size());
+        assertEquals(3, recientes.size());
+        // El KPI de stock bajo solo cuenta productos activos, igual que el listado.
+        assertEquals(1, service.resumen().getStockBajo());
+        // El valor del inventario incluye todas las existencias registradas.
+        assertEquals(new BigDecimal("770200.00"), service.resumen().getValor());
     }
 
     private Producto producto(String codigo, String nombre, String categoria, String precio,

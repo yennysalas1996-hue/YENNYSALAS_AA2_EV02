@@ -96,9 +96,9 @@
 
 ### Reglas
 
-- Un producto está en stock bajo cuando `stock <= stock_minimo`.
-- El valor del inventario se calcula como `SUM(precio * stock)` de los
-  productos activos.
+- Un producto está en stock bajo cuando `stock <= stock_minimo` y está activo.
+- El valor del inventario se calcula como `SUM(precio * stock)` de todos los
+  productos registrados, incluidos los inactivos que aún tienen existencias.
 - Solo se muestran hasta 5 productos en cada lista del panel.
 
 ### Evidencia
@@ -317,8 +317,8 @@
 ### Flujos alternativos
 
 - **A1. Token inválido:** responde 403.
-- **A2. Acceso por GET:** se redirige al login sin cerrar la sesión, para evitar
-  cierres accidentales por enlaces.
+- **A2. Acceso por GET:** responde 405 (Method Not Allowed); el cierre de sesión
+  solo se realiza por POST para evitar cierres accidentales por enlaces.
 
 ---
 

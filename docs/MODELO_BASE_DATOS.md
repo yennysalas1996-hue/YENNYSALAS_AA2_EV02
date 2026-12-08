@@ -85,7 +85,7 @@ mantiene el módulo simple y facilita una futura ampliación con `movimientos`,
 | `stock` | `INT` | No | `CHECK >= 0` | Existencias actuales. |
 | `stock_minimo` | `INT` | No | `CHECK >= 0` | Umbral de alerta. |
 | `activo` | `BOOLEAN` | No | Default `TRUE` | Producto visible en el catálogo activo. |
-| `fecha_registro` | `TIMESTAMP` | No | Default `CURRENT_TIMESTAMP` | Fecha de creación o última actualización. |
+| `fecha_registro` | `TIMESTAMP` | No | Default `CURRENT_TIMESTAMP` | Fecha de creación; se conserva al editar. |
 
 ---
 
@@ -187,10 +187,10 @@ La contraseña se transforma con PBKDF2 antes de insertarse.
 SELECT id, codigo, nombre, descripcion, categoria, precio, stock,
        stock_minimo, activo, fecha_registro
 FROM productos
-WHERE (? = '' OR LOWER(codigo) LIKE ? OR LOWER(nombre) LIKE ? OR LOWER(descripcion) LIKE ?)
+WHERE (? = '' OR UPPER(codigo) LIKE ? OR UPPER(nombre) LIKE ? OR UPPER(descripcion) LIKE ?)
   AND (? = '' OR categoria = ?)
   AND (? = '' OR activo = ?)
-ORDER BY nombre
+ORDER BY activo DESC, nombre ASC
 LIMIT ? OFFSET ?;
 ```
 
@@ -199,7 +199,7 @@ LIMIT ? OFFSET ?;
 ```sql
 SELECT COUNT(*)
 FROM productos
-WHERE (? = '' OR LOWER(codigo) LIKE ? OR LOWER(nombre) LIKE ? OR LOWER(descripcion) LIKE ?)
+WHERE (? = '' OR UPPER(codigo) LIKE ? OR UPPER(nombre) LIKE ? OR UPPER(descripcion) LIKE ?)
   AND (? = '' OR categoria = ?)
   AND (? = '' OR activo = ?);
 ```
@@ -208,10 +208,11 @@ WHERE (? = '' OR LOWER(codigo) LIKE ? OR LOWER(nombre) LIKE ? OR LOWER(descripci
 
 ```sql
 SELECT
-    COUNT(*) FILTER (WHERE activo = TRUE)  AS activos,
-    COUNT(*) FILTER (WHERE activo = FALSE) AS inactivos,
-    COUNT(*) FILTER (WHERE activo = TRUE AND stock <= stock_minimo) AS stock_bajo,
-    COALESCE(SUM(CASE WHEN activo = TRUE THEN precio * stock ELSE 0 END), 0) AS valor
+    COUNT(*) AS total,
+    COALESCE(SUM(CASE WHEN activo = TRUE THEN 1 ELSE 0 END), 0) AS activos,
+    COALESCE(SUM(CASE WHEN activo = FALSE THEN 1 ELSE 0 END), 0) AS inactivos,
+    COALESCE(SUM(CASE WHEN activo = TRUE AND stock <= stock_minimo THEN 1 ELSE 0 END), 0) AS stock_bajo,
+    COALESCE(SUM(precio * stock), 0) AS valor
 FROM productos;
 ```
 
@@ -221,7 +222,7 @@ FROM productos;
 SELECT *
 FROM productos
 WHERE activo = TRUE AND stock <= stock_minimo
-ORDER BY stock ASC, nombre ASC
+ORDER BY (stock_minimo - stock) DESC, stock ASC, nombre ASC
 LIMIT ?;
 ```
 

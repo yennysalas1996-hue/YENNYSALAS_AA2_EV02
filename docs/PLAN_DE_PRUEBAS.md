@@ -113,7 +113,7 @@ target/gestion-inventario.war
 | PS-04 | Valida campos obligatorios y reglas de negocio | Datos vacíos e inválidos | Errores en todos los campos | ✅ |
 | PS-05 | Busca, filtra y pagina resultados | Texto, categoría, estado y página | Total y elementos correctos | ✅ |
 | PS-06 | Actualiza y elimina producto | Id existente | Cambios persistidos y eliminación | ✅ |
-| PS-07 | Lista stock bajo y recientes | Productos con stock ≤ mínimo | Listas ordenadas correctamente | ✅ |
+| PS-07 | Lista stock bajo y recientes | Productos activos con stock ≤ mínimo | Listas y KPI coinciden; el valor incluye todos los registros | ✅ |
 
 ### 6.3 UsuarioServiceTest — 4 casos
 

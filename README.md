@@ -22,9 +22,10 @@ capa de presentación.
 | Repositorio | <https://github.com/yennysalas1996-hue/YENNYSALAS_AA2_EV02> |
 | Entrega | Carpeta comprimida `YENNYSALAS_AA2_EV02.zip` |
 
-> El enlace del repositorio también está consignado en
-> [`ENLACE_REPOSITORIO.txt`](ENLACE_REPOSITORIO.txt). Las instrucciones para
-> publicar el proyecto están en [`docs/COMO_PUBLICAR.md`](docs/COMO_PUBLICAR.md).
+> El repositorio está publicado y sincronizado en GitHub. El enlace también está
+> consignado en [`ENLACE_REPOSITORIO.txt`](ENLACE_REPOSITORIO.txt). La guía de
+> publicación y actualización está en
+> [`docs/COMO_PUBLICAR.md`](docs/COMO_PUBLICAR.md).
 
 ---
 
@@ -287,6 +288,7 @@ Capturas generadas sobre la aplicación en ejecución:
 - [Modelo de base de datos](docs/MODELO_BASE_DATOS.md)
 - [Diagrama de clases (PlantUML)](docs/diagrama-clases.puml)
 - [Cómo publicar el repositorio](docs/COMO_PUBLICAR.md)
+- [Historial de versiones](docs/HISTORIAL_GIT.txt)
 
 ---
 

@@ -173,7 +173,7 @@ public class JdbcProductoDAO implements ProductoDAO {
         String sql = "SELECT COUNT(*) AS total, "
                 + "COALESCE(SUM(CASE WHEN activo = TRUE THEN 1 ELSE 0 END), 0) AS activos, "
                 + "COALESCE(SUM(CASE WHEN activo = FALSE THEN 1 ELSE 0 END), 0) AS inactivos, "
-                + "COALESCE(SUM(CASE WHEN stock <= stock_minimo THEN 1 ELSE 0 END), 0) AS stock_bajo, "
+                + "COALESCE(SUM(CASE WHEN activo = TRUE AND stock <= stock_minimo THEN 1 ELSE 0 END), 0) AS stock_bajo, "
                 + "COALESCE(SUM(precio * stock), 0) AS valor "
                 + "FROM productos";
 

@@ -12,13 +12,15 @@ https://github.com/yennysalas1996-hue/YENNYSALAS_AA2_EV02
 Rama principal:
 main
 
-Instrucciones para publicar (si el repositorio aún no existe):
-1. Crear el repositorio YENNYSALAS_AA2_EV02 en la cuenta yennysalas1996-hue.
-2. Abrir una terminal en la carpeta del proyecto.
-3. Ejecutar:
-   git remote add origin https://github.com/yennysalas1996-hue/YENNYSALAS_AA2_EV02.git
-   git branch -M main
-   git push -u origin main
-4. Verificar la URL en el navegador.
+Estado:
+Publicado y sincronizado en GitHub.
+
+Para actualizar el repositorio después de un cambio:
+1. Abrir una terminal en la carpeta del proyecto.
+2. Ejecutar:
+   git add .
+   git commit -m "descripcion del cambio"
+   git push
+3. Verificar la URL en el navegador.
 
 Guía detallada: docs/COMO_PUBLICAR.md
