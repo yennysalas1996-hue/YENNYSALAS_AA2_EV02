@@ -2,10 +2,11 @@ HISTORIAL DE VERSIONES - YENNYSALAS_AA2_EV02
 Evidencia GA7-220501096-AA2-EV02
 
 Rama principal: main
-Estado: sincronizado con origin/main hasta el commit ffd8716.
+Repositorio: https://github.com/yennysalas1996-hue/YENNYSALAS_AA2_EV02
 
 Commits:
 
+11fa728  2026-12-08  docs: actualiza el historial de versiones
 ffd8716  2026-12-08  fix: alinea KPI de stock bajo y actualiza documentacion y evidencias
 05a1bdd  2026-12-02  docs: registra el historial de versiones del proyecto
 52f1298  2026-12-02  docs: agrega informe, casos de uso, plan de pruebas y evidencias
@@ -15,3 +16,7 @@ b00222a  2026-12-02  test: agrega pruebas unitarias y prueba de integracion HTTP
 b4cc21e  2026-12-02  feat: implementa reglas de negocio, validaciones y seguridad
 2efd95a  2026-12-02  feat: agrega modelo de dominio, persistencia JDBC y esquema H2
 98c122b  2026-12-02  chore: configura proyecto Maven con wrapper y reglas de versionado
+
+Nota: esta instantánea se genera antes del commit que la publica; por eso
+el commit más reciente del repositorio puede no aparecer en esta lista.
+El historial completo está disponible en GitHub (rama main).
